@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}图像检测 - CropVision{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-8">
+        <div class="card shadow-lg">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4">🔍 作物图像检测</h4>
+                {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- 上传图片区域 -->
+                    <div class="mb-4">
+                        <label for="image" class="form-label fw-bold">📷 选择作物图片</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-image" viewBox="0 0 16 16">
+                                    <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                                    <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+                                </svg>
+                            </span>
+                            <input class="form-control" type="file" name="image" id="image" accept="image/*" required>
+                        </div>
+                        <div class="form-text">支持 JPG、PNG、JPEG 格式，建议文件大小不超过 10MB。</div>
+                    </div>
+
+                    <!-- 检测参数设置 -->
+                    <div class="row mb-4">
+                        <!-- 置信度阈值滑动条 -->
+                        <div class="col-md-6 mb-3">
+                            <label for="threshold" class="form-label fw-bold">🎯 置信度阈值: <span id="thresholdValue">0.65</span></label>
+                            <input type="range" class="form-range" name="threshold" id="threshold"
+                                   min="0.1" max="1.0" step="0.05" value="0.65">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">宽松 (0.1)</small>
+                                <small class="text-muted">严格 (1.0)</small>
+                            </div>
+                            <div class="form-text">值越高检测越严格，越低越宽松。</div>
+                        </div>
+
+                        <!-- AI 模型选择 -->
+                        <div class="col-md-6 mb-3">
+                            <label for="ai_choice" class="form-label fw-bold">🤖 AI 种植建议</label>
+                            <select class="form-select" name="ai_choice" id="ai_choice">
+                                <option value="none">不使用 AI</option>
+                                <option value="deepseek">DeepSeek</option>
+                                <option value="qwen">Qwen（通义千问）</option>
+                            </select>
+                            <div class="form-text">选择 AI 模型，系统将根据检测结果生成种植建议。</div>
+                        </div>
+                    </div>
+
+                    <!-- 提交按钮 -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-success btn-lg px-5">
+                            🚀 开始检测
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 实时显示滑动条数值
+const thresholdInput = document.getElementById('threshold');
+const thresholdSpan = document.getElementById('thresholdValue');
+thresholdInput.addEventListener('input', function() {
+    thresholdSpan.textContent = parseFloat(this.value).toFixed(2);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}检测结果 - CropVision{% endblock %}
+{% block content %}
+<h2>检测结果</h2>
+<div class="row mt-3">
+    <div class="col-md-6">
+        <p><strong>原图：</strong></p>
+        <img src="{{ record.original_image.url }}" class="img-fluid rounded" alt="原图">
+    </div>
+    <div class="col-md-6">
+        <p><strong>检测结果图：</strong></p>
+        {% if record.result_image %}
+        <img src="{{ record.result_image.url }}" class="img-fluid rounded" alt="结果图">
+        {% else %}
+        <div class="alert alert-warning">结果图暂无</div>
+        {% endif %}
+    </div>
+</div>
+
+<h4 class="mt-4">检测详情</h4>
+<ul class="list-group mb-3">
+    {% for det in record.detection_data.detections %}
+    <li class="list-group-item">{{ det.class }} - 置信度: {{ det.confidence|floatformat:2 }}</li>
+    {% empty %}
+    <li class="list-group-item">未检测到任何目标。</li>
+    {% endfor %}
+</ul>
+
+{% if record.ai_suggestion %}
+<div class="card bg-light mb-3">
+    <div class="card-body">
+        <h5 class="card-title">AI 建议 ({{ record.ai_model_used }})</h5>
+        <p class="card-text">{{ record.ai_suggestion }}</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="d-flex gap-2">
+    <a href="{% url 'detection:export_pdf' record.pk %}" class="btn btn-success">📄 导出PDF报告</a>
+    <a href="{% url 'detection:detect' %}" class="btn btn-outline-secondary">重新检测</a>
+</div>
+{% endblock %}

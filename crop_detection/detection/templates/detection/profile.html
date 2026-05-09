@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}个人中心 - CropVision{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+
+        <!-- 1. 个人信息卡片 -->
+        <div class="card shadow-lg mb-4">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4">👤 个人信息</h4>
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- 用户名 -->
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">用户名</label>
+                        <div class="input-group">
+                            <span class="input-group-text">👤</span>
+                            {{ form.username }}
+                        </div>
+                        {% if form.username.errors %}
+                            <div class="text-danger small mt-1">{{ form.username.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- 邮箱 -->
+                    <div class="mb-3">
+                        <label for="id_email" class="form-label">邮箱</label>
+                        <div class="input-group">
+                            <span class="input-group-text">📧</span>
+                            {{ form.email }}
+                        </div>
+                        {% if form.email.errors %}
+                            <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- 姓和名（并排，统一输入组） -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_last_name" class="form-label">姓</label>
+                            <div class="input-group">
+                                <span class="input-group-text">🧑</span>
+                                {{ form.last_name }}
+                            </div>
+                            {% if form.last_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.last_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_first_name" class="form-label">名</label>
+                            <div class="input-group">
+                                <span class="input-group-text">📛</span>
+                                {{ form.first_name }}
+                            </div>
+                            {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.first_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success px-4">💾 保存修改</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 2. 修改密码卡片 -->
+        
+        <div class="card shadow-lg mb-4">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4">🔑 账户安全</h4>
+                <div class="text-center">
+                    <a href="{% url 'detection:change_password' %}" class="btn btn-outline-success">修改密码</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 管理员联系方式卡片（仅当有管理员时显示） -->
+        {% if admin_users %}
+        <div class="card shadow-lg mb-4">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4">📞 系统管理员联系方式</h4>
+                <div class="row">
+                    {% for admin in admin_users %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-success h-100">
+                            <div class="card-body">
+                                <h6 class="card-title text-success">{{ admin.username }}</h6>
+                                <p class="card-text mb-0">
+                                    {% if admin.email %}
+                                        <a href="mailto:{{ admin.email }}">{{ admin.email }}</a>
+                                    {% else %}
+                                        <span class="text-muted">未设置邮箱</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

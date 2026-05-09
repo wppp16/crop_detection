@@ -1,0 +1,8 @@
+django>=4.2
+mysqlclient>=2.1         # 如果Windows安装困难，可换成 PyMySQL
+ultralytics>=8.0
+opencv-python-headless
+Pillow
+openai
+reportlab
+python-dotenv

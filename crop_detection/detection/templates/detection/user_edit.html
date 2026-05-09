@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}编辑用户 - CropVision{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card shadow-lg">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4">✏️ 编辑用户：{{ edit_user.username }}</h4>
+                <form method="post" id="editUserForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">用户名</label>
+                        <div class="input-group">
+                            <span class="input-group-text">👤</span>
+                            <input type="text" name="username" value="{{ form.username.value|default:'' }}" 
+                                   class="form-control" id="id_username" required>
+                        </div>
+                        {% if form.username.errors %}
+                            <div class="text-danger small mt-1">{{ form.username.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_email" class="form-label">邮箱</label>
+                        <div class="input-group">
+                            <span class="input-group-text">📧</span>
+                            <input type="email" name="email" value="{{ form.email.value|default:'' }}" 
+                                   class="form-control" id="id_email">
+                        </div>
+                        {% if form.email.errors %}
+                            <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_last_name" class="form-label">姓</label>
+                            <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" 
+                                   class="form-control" id="id_last_name">
+                            {% if form.last_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.last_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_first_name" class="form-label">名</label>
+                            <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" 
+                                   class="form-control" id="id_first_name">
+                            {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.first_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input class="form-check-input" type="checkbox" name="is_staff" id="id_is_staff" 
+                               {% if form.is_staff.value %}checked{% endif %}>
+                        <label class="form-check-label" for="id_is_staff">
+                            设为管理员
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-success px-4">💾 保存修改</button>
+                    <a href="{% url 'detection:user_manage' %}" class="btn btn-outline-secondary px-4">取消</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('editUserForm');
+    if (!form) return;
+
+    // 判断当前编辑的用户是否为登录用户本人
+    const isSelf = {% if edit_user == user %}true{% else %}false{% endif %};
+    if (!isSelf) return;
+
+    const isStaffCheckbox = document.getElementById('id_is_staff');
+    if (!isStaffCheckbox) return;
+
+    const initialChecked = isStaffCheckbox.checked;
+
+    form.addEventListener('submit', function (e) {
+        // 如果原本是管理员，且现在取消了勾选，弹窗提醒
+        if (initialChecked && !isStaffCheckbox.checked) {
+            const confirmed = confirm('⚠️ 您即将移除自己的管理员权限！\n\n此操作将使您降级为普通用户，无法继续管理用户。\n确定继续吗？');
+            if (!confirmed) {
+                e.preventDefault();
+                isStaffCheckbox.checked = true;   // 恢复勾选状态
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

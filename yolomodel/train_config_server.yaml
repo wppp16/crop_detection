@@ -1,0 +1,52 @@
+data_root: dataset_split
+model: weights/yolov8m.pt          # 保持m，数据量小，够用
+epochs: 120
+imgsz: 1280                        # 大分辨率让小病斑更容易被看到
+batch: 8
+workers: 12
+device: "0"
+project: runs/train
+name: yolov8m-map50-boost
+cache: true
+exist_ok: false
+seed: 42
+deterministic: true
+
+extra_train_args:
+  pretrained: true
+  optimizer: AdamW
+  lr0: 0.0008
+  lrf: 0.01
+  warmup_epochs: 3.0
+  weight_decay: 0.0005
+  cos_lr: true
+  patience: 0                      # 关闭早停，让稀有类多学
+  dropout: 0.1                     # 防过拟合
+
+  # ----- 损失权重调整（核心！）-----
+  cls: 1.5                         # 分类损失权重加大，原来默认0.5，提高后模型更重视分类
+  box: 6.0                         # 框回归权重略微降低（默认7.5），因为mAP@0.5对框精度宽容
+  dfl: 1.2                         # DFL权重略降（默认1.5），同上
+
+  # ----- 颜色增强保持不变 -----
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+
+  # ----- 几何增强：放宽尺度变化，模拟更多拍摄距离 -----
+  degrees: 10.0
+  translate: 0.15
+  scale: 0.8
+  shear: 5.0
+  perspective: 0.0005
+  fliplr: 0.5
+
+  # ----- 组合增强 -----
+  mosaic: 1.0
+  mixup: 0.15
+  copy_paste: 0.3                 # 合成小病斑，直接提高稀有类出现频率
+  close_mosaic: 15                # 最后15轮关闭mosaic，让模型适应真实分布
+
+  augment: true
+  amp: true
+  plots: true

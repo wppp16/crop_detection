@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}用户管理 - CropVision{% endblock %}
+{% block content %}
+<h2>用户管理</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>用户名</th>
+            <th>邮箱</th>
+            <th>管理员</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for user in users %}
+    <tr>
+        <td>{{ user.username }}</td>
+        <td>{{ user.email|default:"未设置" }}</td>
+        <td>{{ user.is_staff|yesno:"是,否" }}</td>
+        <td>
+            <a href="{% url 'detection:user_edit' user.id %}" class="btn btn-sm btn-outline-primary">编辑</a>
+            <a href="{% url 'detection:user_reset_password' user.id %}" class="btn btn-sm btn-outline-warning">重置密码</a>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

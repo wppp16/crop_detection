@@ -1,0 +1,14 @@
+train: ../train/images
+val: ../val/images
+test: ../test/images
+
+nc: 8
+names:
+  0: Cassava bacteria blight
+  1: Cassava brown spot
+  2: Cassava green mite
+  3: Maize streak virus
+  4: Maize grasshoper
+  5: Maize leaf beetle
+  6: Maize leaf blight
+  7: Tomato leaf blight
